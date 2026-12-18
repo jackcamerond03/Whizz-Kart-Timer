@@ -80,8 +80,7 @@ h1.race,.race{font-family:'Rubik',sans-serif;font-style:italic;font-weight:900;t
        letter-spacing:.12em;font-size:clamp(16px,2.4vw,26px)}
 .clock{font-size:min(21cqw,320px);line-height:1.1;white-space:nowrap;color:#fff;-webkit-text-stroke:.02em #101735;
        paint-order:stroke fill;font-variant-numeric:tabular-nums;padding:.05em .1em .1em 0;
-       text-shadow:.01em .01em 0 #e8202a,.02em .02em 0 #e8202a,.03em .03em 0 #e8202a,.04em .04em 0 #e8202a,
-                   .05em .05em 0 #e8202a,.06em .06em 0 #101735,.07em .07em 0 #101735}
+       filter:drop-shadow(.035em .035em 0 #e8202a) drop-shadow(.035em .035em 0 #101735)}
 .clock.paused{color:#ffe9a0}.clock.low{color:#ffd6d6}
 .clock.done{animation:flash .8s steps(2,start) infinite}
 @keyframes flash{50%{opacity:.2}}
