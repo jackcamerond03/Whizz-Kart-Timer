@@ -7,6 +7,7 @@ import threading
 import time
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 DEFAULT_MIN = 20
 
@@ -99,6 +100,51 @@ div.stButton>button[kind="primary"]{background:#e8202a;border-color:#fff;color:#
     unsafe_allow_html=True,
 )
 
+
+TAB_ALERT_JS = """
+<script>
+(function(){
+  var P = window.parent, W = P.__wk = P.__wk || {};
+  W.status = "__STATUS__"; W.rem = __REM__; W.t0 = Date.now();
+  if (W.on) return;
+  W.on = true;
+  // The ticking logic is injected into the parent page itself so it keeps
+  // running even if this small helper frame is re-created.
+  var code = "(" + function(){
+    var W = window.__wk, d = document, BASE = "Whizz Kart Timer";
+    var l0 = d.querySelector("link[rel~='icon']"); W.orig = l0 ? l0.href : "";
+    function fav(red){
+      var l = d.querySelector("link[rel~='icon']");
+      if (!l){ l = d.createElement("link"); l.rel = "icon"; d.head.appendChild(l); }
+      l.href = red ? "data:image/svg+xml," + encodeURIComponent(
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='#e8202a'/></svg>") : W.orig;
+    }
+    function tick(){
+      var r = W.status === "running" ? Math.max(0, W.rem - (Date.now() - W.t0) / 1000) : W.rem;
+      var s = Math.ceil(r), m = Math.floor(s / 60), ss = ("0" + (s % 60)).slice(-2);
+      var on = Math.floor(Date.now() / 500) % 2 === 0;
+      if (W.status === "running" && r <= 0){
+        d.title = on ? "TIME'S UP!" : "STOP SESSION"; fav(on);
+      } else if (W.status === "running" && r <= 120){
+        d.title = on ? "\\u26A0 " + m + ":" + ss + " LEFT" : BASE; fav(on);
+      } else {
+        d.title = W.status === "running" ? m + ":" + ss + " | " + BASE : BASE; fav(false);
+      }
+    }
+    setInterval(tick, 500);
+    try {  // a worker timer is not slowed down in background tabs
+      var w = new Worker(URL.createObjectURL(new Blob(
+        ["setInterval(function(){postMessage(1)},500)"], {type: "text/javascript"})));
+      w.onmessage = tick;
+    } catch (e) {}
+  }.toString() + ")();";
+  var el = P.document.createElement("script");
+  el.textContent = code;
+  P.document.head.appendChild(el);
+})();
+</script>
+"""
+
 display_only = st.query_params.get("display") == "1"
 
 top = st.columns([4, 1])
@@ -123,6 +169,8 @@ def timer_view():
         <div class="bar"><div style="width:{pct:.1f}%"></div></div></div>""",
         unsafe_allow_html=True,
     )
+    components.html(
+        TAB_ALERT_JS.replace("__STATUS__", S["status"]).replace("__REM__", f"{r:.2f}"), height=0)
     if display_only:
         return
 
