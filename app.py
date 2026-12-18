@@ -12,7 +12,7 @@ import streamlit.components.v1 as components
 DEFAULT_MIN = 20
 RED_LIGHT_AT = 15 * 60  # marshal reminder when 15:00 is left
 PIZZA_AT = 7 * 60       # reception reminder when 7:00 is left
-PIZZA_SHOW_FOR = 120    # ...and it stays up for 2 minutes
+PIZZA_SHOW_FOR = 60     # ...and it disappears at the 6:00 mark
 
 st.set_page_config(page_title="Whizz Kart Timer", page_icon="⏱️", layout="wide")
 
