@@ -167,7 +167,7 @@ display_only = st.query_params.get("display") == "1"
 top = st.columns([4, 1])
 top[0].markdown('<h1 class="race">Whizz Kart Timer</h1>', unsafe_allow_html=True)
 if not display_only:
-    display_only = top[1].toggle("Display only", value=False)
+    display_only = top[1].toggle("Reception only", value=False)
 
 
 @st.fragment(run_every=1)
