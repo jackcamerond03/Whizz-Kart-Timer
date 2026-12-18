@@ -83,18 +83,18 @@ def adjust(minutes: int):
 st.markdown(
     """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Rubik:ital,wght@1,700&family=Rubik:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Rubik:ital,wght@1,800&family=Rubik:wght@500;700&display=swap');
 .stApp{background:#1f3489;color:#fff;font-family:'Rubik',sans-serif}
 header[data-testid="stHeader"]{background:transparent}
 .block-container{padding-top:1.5rem;max-width:1200px}
-h1.race,.race{font-family:'Rubik',sans-serif;font-style:italic;font-weight:700;text-transform:uppercase}
+h1.race,.race{font-family:'Rubik',sans-serif;font-style:italic;font-weight:800;text-transform:uppercase}
 .card{background:#fdc72e;color:#101735;border-radius:8px;padding:clamp(14px,3vw,36px);text-align:center;
       box-shadow:0 8px 0 rgba(0,0,0,.25);overflow:hidden;container-type:inline-size}
 .state{display:inline-block;background:#101735;color:#fdc72e;padding:6px 22px;transform:skewX(-10deg);
        letter-spacing:.12em;font-size:clamp(16px,2.4vw,26px)}
-.clock{font-size:min(21cqw,320px);line-height:1.1;white-space:nowrap;color:#fff;-webkit-text-stroke:.012em #101735;letter-spacing:.03em;
+.clock{font-size:min(21cqw,320px);line-height:1.1;white-space:nowrap;color:#fff;-webkit-text-stroke:.018em #101735;letter-spacing:.03em;
        paint-order:stroke fill;font-variant-numeric:tabular-nums;padding:.05em .1em .1em 0;
-       filter:drop-shadow(.02em .02em 0 #101735)}
+       filter:drop-shadow(.03em .03em 0 #e8202a) drop-shadow(.03em .03em 0 #101735)}
 .clock.paused{color:#ffe9a0}
 .card.low{animation:redflash 1s step-end infinite}
 .card.done{animation:redflash .6s step-end infinite}
