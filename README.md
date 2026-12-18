@@ -1,4 +1,4 @@
-# Session Timer
+# Whizz Kart Timer
 
 A shared countdown timer for track sessions. Marshals upstairs control it; reception
 downstairs sees the same big clock live. Default session length is 20 minutes.
