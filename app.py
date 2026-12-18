@@ -75,12 +75,13 @@ header[data-testid="stHeader"]{background:transparent}
 .block-container{padding-top:1.5rem;max-width:1200px}
 h1.race,.race{font-family:'Rubik',sans-serif;font-style:italic;font-weight:900;text-transform:uppercase}
 .card{background:#fdc72e;color:#101735;border-radius:8px;padding:clamp(14px,3vw,36px);text-align:center;
-      box-shadow:0 8px 0 rgba(0,0,0,.25);overflow:hidden}
+      box-shadow:0 8px 0 rgba(0,0,0,.25);overflow:hidden;container-type:inline-size}
 .state{display:inline-block;background:#101735;color:#fdc72e;padding:6px 22px;transform:skewX(-10deg);
        letter-spacing:.12em;font-size:clamp(16px,2.4vw,26px)}
-.clock{font-size:clamp(90px,24vw,320px);line-height:1;color:#fff;-webkit-text-stroke:.025em #101735;
-       paint-order:stroke fill;text-shadow:.04em .04em 0 #e8202a,.07em .07em 0 #101735;padding-right:.08em;
-       font-variant-numeric:tabular-nums}
+.clock{font-size:min(21cqw,320px);line-height:1.1;white-space:nowrap;color:#fff;-webkit-text-stroke:.02em #101735;
+       paint-order:stroke fill;font-variant-numeric:tabular-nums;padding:.05em .1em .1em 0;
+       text-shadow:.01em .01em 0 #e8202a,.02em .02em 0 #e8202a,.03em .03em 0 #e8202a,.04em .04em 0 #e8202a,
+                   .05em .05em 0 #e8202a,.06em .06em 0 #101735,.07em .07em 0 #101735}
 .clock.paused{color:#ffe9a0}.clock.low{color:#ffd6d6}
 .clock.done{animation:flash .8s steps(2,start) infinite}
 @keyframes flash{50%{opacity:.2}}
