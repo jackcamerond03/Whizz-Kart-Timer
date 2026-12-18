@@ -10,6 +10,9 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 DEFAULT_MIN = 20
+RED_LIGHT_AT = 15 * 60  # marshal reminder when 15:00 is left
+PIZZA_AT = 7 * 60       # reception reminder when 7:00 is left
+PIZZA_SHOW_FOR = 120    # ...and it stays up for 2 minutes
 
 st.set_page_config(page_title="Whizz Kart Timer", page_icon="⏱️", layout="wide")
 
@@ -23,6 +26,9 @@ def shared():
         "duration": DEFAULT_MIN * 60.0,
         "remaining": DEFAULT_MIN * 60.0,
         "ends_at": 0.0,
+        "rl_armed": False,  # red light reminder due this session
+        "rl_done": False,
+        "pz_armed": False,  # pizza reminder due this session
     }
 
 
@@ -41,6 +47,8 @@ def start():
         if S["status"] == "running":
             return
         rem = S["remaining"] if S["remaining"] > 0 else S["duration"]
+        if S["status"] == "idle":  # fresh start (not a resume): arm the reminders
+            S.update(rl_armed=rem > RED_LIGHT_AT, rl_done=False, pz_armed=rem > PIZZA_AT)
         S.update(status="running", remaining=rem, ends_at=time.time() + rem)
 
 
@@ -53,7 +61,12 @@ def pause():
 def set_length(minutes: float):
     minutes = max(1, min(180, int(minutes)))
     with S["lock"]:
-        S.update(status="idle", duration=minutes * 60.0, remaining=minutes * 60.0, ends_at=0.0)
+        S.update(status="idle", duration=minutes * 60.0, remaining=minutes * 60.0, ends_at=0.0,
+                 rl_armed=False, rl_done=False, pz_armed=False)
+
+
+def confirm_red_light():
+    S["rl_done"] = True
 
 
 def adjust(minutes: int):
@@ -70,30 +83,34 @@ def adjust(minutes: int):
 st.markdown(
     """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Rubik:ital,wght@1,800&family=Rubik:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Rubik:ital,wght@1,700&family=Rubik:wght@500;700&display=swap');
 .stApp{background:#1f3489;color:#fff;font-family:'Rubik',sans-serif}
 header[data-testid="stHeader"]{background:transparent}
 .block-container{padding-top:1.5rem;max-width:1200px}
-h1.race,.race{font-family:'Rubik',sans-serif;font-style:italic;font-weight:800;text-transform:uppercase}
+h1.race,.race{font-family:'Rubik',sans-serif;font-style:italic;font-weight:700;text-transform:uppercase}
 .card{background:#fdc72e;color:#101735;border-radius:8px;padding:clamp(14px,3vw,36px);text-align:center;
       box-shadow:0 8px 0 rgba(0,0,0,.25);overflow:hidden;container-type:inline-size}
 .state{display:inline-block;background:#101735;color:#fdc72e;padding:6px 22px;transform:skewX(-10deg);
        letter-spacing:.12em;font-size:clamp(16px,2.4vw,26px)}
-.clock{font-size:min(21cqw,320px);line-height:1.1;white-space:nowrap;color:#fff;-webkit-text-stroke:.018em #101735;letter-spacing:.03em;
+.clock{font-size:min(21cqw,320px);line-height:1.1;white-space:nowrap;color:#fff;-webkit-text-stroke:.012em #101735;letter-spacing:.03em;
        paint-order:stroke fill;font-variant-numeric:tabular-nums;padding:.05em .1em .1em 0;
-       filter:drop-shadow(.03em .03em 0 #e8202a) drop-shadow(.03em .03em 0 #101735)}
+       filter:drop-shadow(.02em .02em 0 #101735)}
 .clock.paused{color:#ffe9a0}
 .card.low{animation:redflash 1s step-end infinite}
 .card.done{animation:redflash .6s step-end infinite}
 @keyframes redflash{0%{background:#fdc72e}50%{background:#e8202a}}
 @media (prefers-reduced-motion:reduce){.card.low,.card.done{animation:none;background:#e8202a}}
 .bar{height:16px;border-radius:4px;background:rgba(16,23,53,.18);overflow:hidden;max-width:900px;margin:6px auto 0}
-.bar>div{height:100%;background:linear-gradient(90deg,#e83e9b 0 33%,#27c4f4 33% 66%,#a6e22e 66% 100%);
-         background-size:900px 100%}
+.bar>div{height:100%;background:#1f3489;border-radius:4px}
 div.stButton>button{font-weight:700;border-radius:12px;border:2px solid rgba(255,255,255,.35);
                     background:#16256a;color:#fff}
 div.stButton>button:hover{border-color:#fff;color:#fff}
 div.stButton>button[kind="primary"]{background:#e8202a;border-color:#fff;color:#fff}
+.alert{background:#101735;color:#fdc72e;border:4px solid #fff;border-radius:10px;text-align:center;
+       padding:clamp(14px,2.5vw,28px);margin-bottom:14px;font-size:clamp(26px,5vw,64px);line-height:1.15;
+       animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{background:#e8202a;color:#fff}}
+@media (prefers-reduced-motion:reduce){.alert{animation:none}}
 .tag{color:#fdc72e;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:13px}
 </style>
 """,
@@ -162,6 +179,12 @@ def timer_view():
     cls = "done" if done else "low" if running and r <= 60 else "paused" if S["status"] == "paused" else ""
     secs = int(-(-r // 1))  # ceil
     pct = max(0, min(100, r / S["duration"] * 100)) if S["duration"] else 0
+    if display_only:
+        if S["pz_armed"] and running and PIZZA_AT - PIZZA_SHOW_FOR < r <= PIZZA_AT:
+            st.markdown('<div class="alert race">🍕 Pizza\'s in oven?</div>', unsafe_allow_html=True)
+    elif S["rl_armed"] and not S["rl_done"] and S["status"] != "idle" and 0 < r <= RED_LIGHT_AT:
+        st.markdown('<div class="alert race">🚦 Have you done a red light test?</div>', unsafe_allow_html=True)
+        st.button("Yes, done", key="rl_yes", type="primary", use_container_width=True, on_click=confirm_red_light)
     st.markdown(
         f"""<div class="card {cls}">
         <div class="state race">{state}</div>
